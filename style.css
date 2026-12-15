@@ -1,0 +1,341 @@
+/* Maze Explorer - styles.
+   Colours and sizes live in the variables below so they are easy to change. */
+
+:root {
+  --bg: #F5F7F6;
+  --panel: #FFFFFF;
+  --ink: #1F2C31;
+  --muted: #5E6E75;
+  --line: #DCE3E1;
+  --track: #EDF1F0;
+
+  --accent: #2F7D6D;
+  --accent-strong: #256859;
+  --accent-soft: #E3F1ED;
+
+  --wall: #2A3A41;
+  --open: #FFFFFF;
+  --visited: #D6E7F3;
+  --route: #6CC5A0;
+  --start: #2E9E62;
+  --end: #E8772E;
+  --warn: #B4531A;
+
+  --radius: 14px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 1.25rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.brand p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.status .dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #9AA7AC;
+}
+
+.status[data-state="ready"] .dot { background: var(--start); }
+.status[data-state="error"] .dot { background: var(--end); }
+.status[data-state="busy"] .dot {
+  background: #5B8FB9;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.35; }
+}
+
+/* ---------- Page layout ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.5rem;
+  gap: 2rem;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 3rem;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* ---------- The maze ---------- */
+/* Each cell draws only its NORTH and WEST wall; the maze box draws the outer
+   edge. That keeps every wall the same thickness. */
+
+.maze {
+  --wall-w: 2px;
+  display: grid;
+  width: min(100%, 680px);
+  aspect-ratio: 1 / 1;
+  border: var(--wall-w) solid var(--wall);
+  border-radius: 12px;
+  background: var(--open);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  box-shadow: 0 10px 30px rgba(31, 44, 49, 0.08);
+}
+
+.maze.locked { cursor: progress; }
+
+.cell {
+  position: relative;
+  background: var(--open);
+  border: 0 solid var(--wall);
+  transition: background-color 0.28s ease;
+}
+
+.cell.wn { border-top-width: var(--wall-w); }
+.cell.ww { border-left-width: var(--wall-w); }
+
+.cell.visited { background: var(--visited); }
+.cell.path { background: var(--route); }
+
+/* Start = green circle, End = orange rounded square (different shapes, not just colours) */
+.cell.start::after,
+.cell.end::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.cell.start::after { background: var(--start); border-radius: 50%; }
+.cell.end::after { background: var(--end); border-radius: 30%; }
+
+@media (hover: hover) {
+  .maze:not(.locked) .cell:not(.visited):not(.path):hover { background: var(--accent-soft); }
+}
+
+.hint {
+  min-height: 1.5em;
+  max-width: 680px;
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hint.error { color: var(--warn); font-weight: 600; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+.swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.swatch.start { background: var(--start); border-radius: 50%; border-color: var(--start); }
+.swatch.end { background: var(--end); border-radius: 30%; border-color: var(--end); }
+.swatch.visited { background: var(--visited); }
+.swatch.route { background: var(--route); border-color: var(--route); }
+
+/* ---------- Control panel ---------- */
+
+.panel {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel > section { display: flex; flex-direction: column; gap: 0.85rem; }
+.panel > section + section { padding-top: 1.35rem; border-top: 1px solid var(--line); }
+
+.panel h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+
+.group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.group legend { padding: 0; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+
+/* Segmented radio buttons */
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--track);
+  border-radius: 12px;
+}
+
+.seg label { position: relative; flex: 1; }
+
+.seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg span {
+  display: block;
+  padding: 0.5rem 0.25rem;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seg input:checked + span {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(31, 44, 49, 0.14);
+}
+
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.check input { margin-top: 0.25rem; accent-color: var(--accent); }
+
+/* Buttons */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) { background: var(--track); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+
+.btn.wide { width: 100%; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.actions .wide { grid-column: 1 / -1; }
+.actions[hidden] { display: none; }
+
+/* Results */
+.results {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 1rem;
+  margin: 0;
+}
+
+.results dt { color: var(--muted); }
+.results dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.results dd.good { color: var(--accent-strong); }
+.results dd.bad { color: var(--warn); }
+
+.note { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.note.fine { font-size: 0.82rem; }
+.note:empty { display: none; }
+
+.compare { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.compare th,
+.compare td { padding: 0.45rem 0.35rem; border-bottom: 1px solid var(--line); text-align: right; }
+
+.compare th:first-child { text-align: left; font-weight: 500; color: var(--muted); }
+.compare thead th { font-weight: 650; color: var(--ink); }
+.compare td { font-weight: 600; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .panel { position: static; }
+}
+
+@media (max-width: 600px) {
+  .top { padding: 1.25rem 1rem 0.75rem; }
+  .layout { padding: 0.25rem 1rem 2rem; }
+  .maze.dense { --wall-w: 1px; }
+  .panel { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell, .seg span, .btn { transition: none; }
+  .status[data-state="busy"] .dot { animation: none; }
+}

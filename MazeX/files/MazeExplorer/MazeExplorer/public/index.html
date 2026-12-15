@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MazeX — Play the Maze. Challenge the Algorithms.</title>
+  <meta name="description" content="MazeX is an educational maze-solving game where you navigate 30 progressive levels and challenge five pathfinding algorithms.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='none' stroke='%2322D3EE' stroke-width='2'/%3E%3Cpath d='M8 8h16v16H14V14h5' fill='none' stroke='%2322D3EE' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 8h14v12H12v-7h5" stroke="#22D3EE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7" cy="8" r="2" fill="#10B981"/>
+            <circle cx="17" cy="13" r="2" fill="#F59E0B"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Maze<span class="accent-cyan">X</span></span>
+          <span class="brand-tag">Play the Maze. Challenge the Algorithms.</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <button type="button" class="nav-link active" data-view="home">Home</button>
+        <button type="button" class="nav-link" data-view="play">Play</button>
+        <button type="button" class="nav-link" data-view="lab">Algorithm Lab</button>
+        <button type="button" class="nav-link" data-view="progress">Progress</button>
+        <button type="button" class="nav-link" data-view="about">About</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="soundToggle" class="icon-btn" title="Toggle game sound effects" aria-pressed="true">
+          <span id="soundIcon">🔊</span>
+          <span class="hide-sm">Sound</span>
+        </button>
+
+        <div id="guestActions" class="auth-pills">
+          <button type="button" class="btn ghost sm" id="navLoginBtn">Log In</button>
+          <button type="button" class="btn primary sm" id="navSignupBtn">Sign Up</button>
+        </div>
+
+        <div id="userActions" class="user-pill" hidden>
+          <span class="user-avatar" id="navAvatar">P</span>
+          <div class="user-meta">
+            <span class="user-name" id="navUsername">Player</span>
+            <span class="user-lvl" id="navUserLevel">Lvl 1</span>
+          </div>
+          <button type="button" class="btn ghost sm" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <main class="container">
+
+    <!-- ===================== HOME VIEW ===================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Educational Pathfinding Arena</span>
+          <h1>Play the Maze.<br><span class="gradient-text">Challenge the Algorithms.</span></h1>
+          <p class="hero-sub">
+            Navigate 30 progressively challenging mazes yourself across three grid tiers, then step into
+            the Algorithm Lab to watch BFS, DFS, Hill Climbing, Bidirectional Search, and A* solve the exact same maze.
+          </p>
+          <div class="hero-cta">
+            <button type="button" id="heroPlayBtn" class="btn primary lg">Play Now</button>
+            <button type="button" id="heroLabBtn" class="btn secondary lg">Explore Algorithm Lab</button>
+          </div>
+          <div class="hero-highlights">
+            <div class="mini-stat">
+              <strong>30</strong>
+              <span>Progressive Levels</span>
+            </div>
+            <div class="mini-stat">
+              <strong>11→31</strong>
+              <span>Expanding Grid Sizes</span>
+            </div>
+            <div class="mini-stat">
+              <strong>5</strong>
+              <span>Java Search Algorithms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="arena-preview-card">
+            <div class="preview-header">
+              <span class="dot-group"><i></i><i></i><i></i></span>
+              <span>Live Arena Preview</span>
+            </div>
+            <div class="preview-maze" id="heroPreviewMaze" aria-hidden="true"></div>
+            <div class="preview-footer">
+              <span class="badge-pill cyan">WASD / Arrows / Tap</span>
+              <span class="badge-pill violet">Real-Time Java Solver</span>
+            </div>
+          </div>
+
+          <div class="player-status-card" id="homeProgressCard">
+            <div id="homeGuestBox">
+              <h3>Ready to Enter the Arena?</h3>
+              <p class="muted">Create a free local profile or sign in to save your level unlocks, completion times, and badges.</p>
+              <div class="inline-btns">
+                <button type="button" class="btn primary sm" id="homeLoginBtn">Log In</button>
+                <button type="button" class="btn ghost sm" id="homeSignupBtn">Create Account</button>
+              </div>
+            </div>
+            <div id="homeUserBox" hidden>
+              <div class="status-row">
+                <div>
+                  <span class="muted small">Active Challenger</span>
+                  <h3 id="homeUsername">—</h3>
+                </div>
+                <span class="stage-pill" id="homeStagePill">Beginner</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="homeProgressBar" style="width: 0%"></div>
+              </div>
+              <div class="status-meta">
+                <span>Current Level: <strong id="homeCurrentLevel">1</strong> / 30</span>
+                <span>Completed: <strong id="homeCompletedCount">0</strong> (<span id="homePercent">0%</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2>How MazeX Works</h2>
+          <p class="muted">Designed as both a hands-on puzzle game and an interactive Data Structures &amp; Algorithms lab.</p>
+        </div>
+        <div class="cards-3">
+          <article class="info-card">
+            <span class="step-num">01</span>
+            <h3>Solve It Yourself</h3>
+            <p>Start at Level 1 on an 11×11 grid. Move with Arrow keys, WASD, or touch/click controls without any spoilers or auto-hints.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">02</span>
+            <h3>Unlock Harder Stages</h3>
+            <p>Reaching the destination unlocks the next level. Every 10 levels, the maze expands from 11×11 to 21×21 and finally 31×31.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">03</span>
+            <h3>Challenge Five Algorithms</h3>
+            <p>Send any completed maze to the Algorithm Lab to animate and benchmark BFS, DFS, Hill Climbing, Bidirectional Search, and A*.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2>Three Progressive Stages</h2>
+          <p class="muted">Difficulty scales smoothly inside every stage as well as across grid sizes.</p>
+        </div>
+        <div class="cards-3">
+          <article class="stage-card beginner">
+            <div class="stage-top">
+              <span class="stage-pill beginner">Beginner</span>
+              <span class="grid-tag">11 × 11</span>
+            </div>
+            <h3>Levels 1 – 10</h3>
+            <p>Cleaner corridors and gentler turns help you master movement, tracking your trail, and avoiding dead ends.</p>
+          </article>
+          <article class="stage-card intermediate">
+            <div class="stage-top">
+              <span class="stage-pill intermediate">Intermediate</span>
+              <span class="grid-tag">21 × 21</span>
+            </div>
+            <h3>Levels 11 – 20</h3>
+            <p>Expanded arenas with more intersections, multiple competing loops, and harder route decisions.</p>
+          </article>
+          <article class="stage-card advanced">
+            <div class="stage-top">
+              <span class="stage-pill advanced">Advanced</span>
+              <span class="grid-tag">31 × 31</span>
+            </div>
+            <h3>Levels 21 – 30</h3>
+            <p>Full-scale labyrinths packed with branching junctions, long deceptive detours, and deep dead ends.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== AUTH VIEW ===================== -->
+    <section id="view-auth" class="view">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Log In</button>
+            <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false">Sign Up</button>
+          </div>
+
+          <div id="authAlert" class="alert" role="alert" hidden></div>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="auth-form" novalidate>
+            <h2>Welcome Back</h2>
+            <p class="muted">Sign in to continue your MazeX progression and Algorithm Lab experiments.</p>
+
+            <label class="field">
+              <span>Username or Email</span>
+              <input type="text" id="loginUsername" autocomplete="username" placeholder="e.g. alex_01" required>
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+            </label>
+
+            <button type="submit" class="btn primary wide" id="loginSubmitBtn">Log In to MazeX</button>
+
+            <p class="switch-copy">
+              New to MazeX? <button type="button" class="link-btn" id="switchToSignup">Create an account</button>
+            </p>
+          </form>
+
+          <!-- Signup Form -->
+          <form id="signupForm" class="auth-form" hidden novalidate>
+            <h2>Create Player Account</h2>
+            <p class="muted">Start at Level 1 and track your solved mazes, times, and badges locally.</p>
+
+            <label class="field">
+              <span>Username</span>
+              <input type="text" id="signupUsername" autocomplete="username" placeholder="3–24 chars (letters, numbers, _ or -)" required>
+            </label>
+
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="signupEmail" autocomplete="email" placeholder="you@college.edu" required>
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <input type="password" id="signupPassword" autocomplete="new-password" placeholder="Minimum 6 characters" required>
+            </label>
+
+            <label class="field">
+              <span>Confirm Password</span>
+              <input type="password" id="signupConfirm" autocomplete="new-password" placeholder="Re-enter password" required>
+            </label>
+
+            <button type="submit" class="btn primary wide" id="signupSubmitBtn">Create Account &amp; Play</button>
+
+            <p class="switch-copy">
+              Already registered? <button type="button" class="link-btn" id="switchToLogin">Log in instead</button>
+            </p>
+          </form>
+
+          <p class="demo-note">
+            Localhost College Demo: Credentials are stored locally in <code>data/users.json</code> using salted PBKDF2-HMAC-SHA256 password hashing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PLAY VIEW ===================== -->
+    <section id="view-play" class="view">
+      <!-- Level Selection Panel (toggleable) -->
+      <div id="levelSelectPanel" class="panel-card" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Select Level (30 Stages)</h2>
+            <p class="muted">Complete each maze manually to unlock the next level. Completed levels stay open for replay.</p>
+          </div>
+          <button type="button" class="btn ghost sm" id="closeLevelSelectBtn">Back to Arena</button>
+        </div>
+        <div id="levelStagesContainer" class="stages-grid"></div>
+      </div>
+
+      <!-- Tutorial Banner for First-Time Players -->
+      <div id="tutorialBanner" class="tutorial-banner" hidden>
+        <div>
+          <strong>First-Time Guide:</strong> Reach the amber <strong>Destination (D)</strong> from the green <strong>Start (S)</strong> using
+          <kbd>Arrow Keys</kbd>, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, or clicking adjacent open cells. Walls are solid — plan your turns!
+        </div>
+        <button type="button" class="btn ghost sm" id="dismissTutorialBtn">Got it</button>
+      </div>
+
+      <div class="arena-layout">
+        <!-- Center Maze Stage -->
+        <div class="arena-stage">
+          <div class="hud-bar">
+            <div class="hud-item level-badge">
+              <span class="hud-label">Level</span>
+              <strong id="hudLevel">1 / 30</strong>
+              <span class="stage-pill beginner" id="hudStage">Beginner · 11×11</span>
+            </div>
+            <div class="hud-metrics">
+              <div class="hud-item">
+                <span class="hud-label">Moves</span>
+                <strong id="hudMoves">0</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">Trail</span>
+                <strong id="hudTrail">0</strong>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">Time</span>
+                <strong id="hudTimer">00:00.0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="maze-frame">
+            <div id="playMaze" class="maze play-maze" tabindex="0" aria-label="Gameplay Maze"></div>
+
+            <!-- Pause Overlay -->
+            <div id="pauseOverlay" class="maze-overlay" hidden>
+              <div class="overlay-box">
+                <h3>Game Paused</h3>
+                <p class="muted">Timer and controls are paused.</p>
+                <button type="button" id="resumeOverlayBtn" class="btn primary">Resume Level</button>
+              </div>
+            </div>
+
+            <!-- Win Overlay -->
+            <div id="winOverlay" class="maze-overlay" hidden>
+              <div class="overlay-box win-box">
+                <span class="eyebrow">Level Cleared!</span>
+                <h3 id="winTitle">Level 1 Completed</h3>
+                <div class="win-stats">
+                  <div><span>Time</span><strong id="winTime">—</strong></div>
+                  <div><span>Total Moves</span><strong id="winMoves">—</strong></div>
+                  <div><span>Path Length</span><strong id="winPathLen">—</strong></div>
+                  <div><span>Optimal (BFS)</span><strong id="winOptimal">—</strong></div>
+                </div>
+                <div id="winBadges" class="win-badges" hidden></div>
+                <div class="win-actions">
+                  <button type="button" id="winNextBtn" class="btn primary">Next Level →</button>
+                  <button type="button" id="winLabBtn" class="btn secondary">Compare with Algorithms</button>
+                  <button type="button" id="winReplayBtn" class="btn ghost">Replay Level</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p id="playStatusText" class="play-hint">Use Arrow keys, WASD, or click an open neighbour to move.</p>
+
+          <!-- Touch / Click D-Pad -->
+          <div class="dpad" aria-label="Directional controls">
+            <button type="button" class="dpad-btn up" data-dir="0" aria-label="Move North">▲</button>
+            <div class="dpad-mid">
+              <button type="button" class="dpad-btn left" data-dir="3" aria-label="Move West">◀</button>
+              <button type="button" class="dpad-btn down" data-dir="2" aria-label="Move South">▼</button>
+              <button type="button" class="dpad-btn right" data-dir="1" aria-label="Move East">▶</button>
+            </div>
+          </div>
+
+          <ul class="legend">
+            <li><span class="swatch player"></span>You (Player)</li>
+            <li><span class="swatch start"></span>Start (S)</li>
+            <li><span class="swatch end"></span>Destination (D)</li>
+            <li><span class="swatch trail"></span>Your Route</li>
+          </ul>
+        </div>
+
+        <!-- Gameplay Sidebar -->
+        <aside class="side-panel">
+          <div class="panel-section">
+            <h3>Level Info</h3>
+            <p class="muted" id="playDescription">Loading level details...</p>
+            <div class="btn-stack">
+              <button type="button" id="pauseBtn" class="btn secondary">Pause</button>
+              <button type="button" id="restartBtn" class="btn ghost">Restart Level</button>
+              <button type="button" id="openLevelSelectBtn" class="btn ghost">All Levels (1–30)</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h3>Controls</h3>
+            <ul class="controls-list">
+              <li><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span> Move 1 cell</li>
+              <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move 1 cell</li>
+              <li><span>Click / Tap</span> Step to neighbour or straight corridor</li>
+              <li><span><kbd>R</kbd></span> Restart current level</li>
+              <li><span><kbd>P</kbd></span> Pause / Resume</li>
+            </ul>
+          </div>
+
+          <div class="panel-section">
+            <h3>Fair Play Rule</h3>
+            <p class="muted small">
+              Algorithm solutions stay hidden until you solve the level yourself. Once completed,
+              challenge all five pathfinding algorithms on this exact maze in the Algorithm Lab!
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== ALGORITHM LAB VIEW ===================== -->
+    <section id="view-lab" class="view">
+      <div id="labLockedNotice" class="panel-card empty-state" hidden>
+        <h2>Algorithm Lab Locked Until First Completion</h2>
+        <p class="muted">
+          To keep MazeX a genuine puzzle game first, complete Level 1 in the Play Arena before inspecting algorithm routes.
+          Once you solve a level, you can replay all five pathfinding algorithms on that exact maze here!
+        </p>
+        <button type="button" class="btn primary" id="labGoPlayBtn">Play Level 1 Now</button>
+      </div>
+
+      <div id="labWorkspace" hidden>
+        <div class="lab-header-card">
+          <div>
+            <span class="eyebrow">Educational Pathfinding Comparator</span>
+            <h2>Algorithm Lab</h2>
+            <p class="muted">
+              Compare <strong>BFS</strong>, <strong>DFS</strong>, <strong>Hill Climbing</strong>, <strong>Bidirectional Search</strong>,
+              and <strong>A* Search</strong> running in Java on the exact same completed maze, start, and destination.
+            </p>
+          </div>
+          <div class="lab-controls-top">
+            <label class="field inline">
+              <span>Completed Level</span>
+              <select id="labLevelSelect"></select>
+            </label>
+            <button type="button" id="labRunAllBtn" class="btn primary">Run All 5 Algorithms</button>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Lab Maze Canvas -->
+          <div class="lab-stage">
+            <div class="lab-toolbar">
+              <div class="algo-pills" id="labAlgoButtons" role="group" aria-label="Select algorithm animation">
+                <button type="button" class="algo-pill active" data-algo="BFS">BFS</button>
+                <button type="button" class="algo-pill" data-algo="DFS">DFS</button>
+                <button type="button" class="algo-pill" data-algo="HILL_CLIMBING">Hill Climbing</button>
+                <button type="button" class="algo-pill" data-algo="BIDIRECTIONAL">Bidirectional</button>
+                <button type="button" class="algo-pill" data-algo="A_STAR">A* Search</button>
+              </div>
+              <div class="speed-select">
+                <label>Speed
+                  <select id="labSpeedSelect">
+                    <option value="relaxed">Relaxed</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="fast">Fast</option>
+                    <option value="instant">Instant</option>
+                  </select>
+                </label>
+                <button type="button" id="labReplayBtn" class="btn secondary sm">Replay Search</button>
+              </div>
+            </div>
+
+            <div id="labMaze" class="maze lab-maze" aria-label="Algorithm Lab Maze"></div>
+
+            <div class="lab-result-strip" id="labActiveStrip">
+              <div><span>Algorithm</span><strong id="labStatAlgo">—</strong></div>
+              <div><span>Outcome</span><strong id="labStatOutcome">—</strong></div>
+              <div><span>Path Length</span><strong id="labStatPath">—</strong></div>
+              <div><span>Visited</span><strong id="labStatVisited">—</strong></div>
+              <div><span>Explored</span><strong id="labStatExplored">—</strong></div>
+              <div><span>Java Time</span><strong id="labStatTime">—</strong></div>
+            </div>
+            <p class="lab-note" id="labAlgoNote">Select a completed level and click "Run All 5 Algorithms" to begin.</p>
+
+            <ul class="legend">
+              <li><span class="swatch start"></span>Start</li>
+              <li><span class="swatch end"></span>Destination</li>
+              <li><span class="swatch lab-exp" id="labLegendExp"></span>Explored / Visited</li>
+              <li><span class="swatch lab-path" id="labLegendPath"></span>Final Route</li>
+            </ul>
+          </div>
+
+          <!-- Algorithm Guide Sidebar -->
+          <aside class="side-panel">
+            <div class="panel-section">
+              <h3>Algorithm Spotlight</h3>
+              <div id="labGuideCard" class="guide-card"></div>
+            </div>
+
+            <div class="panel-section">
+              <h3>What to Watch For</h3>
+              <ul class="edu-bullets">
+                <li><strong>Visited vs Path Length:</strong> Fewer visited cells means less wasted exploration.</li>
+                <li><strong>Shortest Path Guarantee:</strong> BFS, Bidirectional, and A* guarantee shortest paths; DFS and Hill Climbing do not.</li>
+                <li><strong>Why Hill Climbing Fails:</strong> Without backtracking, greedy Manhattan choices can trap it in dead ends or local minima.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Comparison Dashboard with Bar Graphs & Table -->
+        <section class="dashboard-section" id="labComparisonSection">
+          <div class="section-head">
+            <h2>Algorithm Comparison Dashboard</h2>
+            <p class="muted">Live measurements computed by the Java backend on the identical maze, start, and destination.</p>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Visited Cells <span class="unit-tag">(cells)</span></h3>
+              <div id="chartVisited" class="bar-chart"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Path Length <span class="unit-tag">(steps)</span></h3>
+              <div id="chartPath" class="bar-chart"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Execution Time <span class="unit-tag">(ms, best of 5 runs)</span></h3>
+              <div id="chartTime" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table" id="labCompareTable">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Path Found</th>
+                    <th>Path Length</th>
+                    <th>Visited Cells</th>
+                    <th>Explored Cells</th>
+                    <th>Execution Time</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                  </tr>
+                </thead>
+                <tbody id="labTableBody">
+                  <tr><td colspan="8" class="muted center">Run all five algorithms to populate live comparison metrics.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="interpretation-card" id="labInterpretation">
+            <h3>Educational Interpretation</h3>
+            <p class="muted" id="labInterpretationText">
+              Run all five algorithms above to see a breakdown of how each algorithm behaved on this maze.
+            </p>
+            <p class="muted fine">
+              Note: Measured execution times (in milliseconds, best of 5 Java runs) depend on CPU speed, OS scheduling, and JVM warm-up,
+              whereas Time &amp; Space Complexity describe theoretical asymptotic growth as grid size increases. No single algorithm is universally best for every maze and goal.
+            </p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== PROGRESS VIEW ===================== -->
+    <section id="view-progress" class="view">
+      <div class="section-head">
+        <h2>Player Dashboard &amp; Progress</h2>
+        <p class="muted">Persistent progress saved to your MazeX account.</p>
+      </div>
+
+      <div class="stats-cards-grid">
+        <div class="stat-box">
+          <span class="muted small">Player</span>
+          <strong id="dashUsername">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Current Level</span>
+          <strong id="dashCurrentLevel">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Completed Levels</span>
+          <strong id="dashCompleted">0 / 30</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Completion</span>
+          <strong id="dashPercent">0%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Games Played</span>
+          <strong id="dashGamesPlayed">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Best Time</span>
+          <strong id="dashBestTime">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="muted small">Total Moves</span>
+          <strong id="dashTotalMoves">0</strong>
+        </div>
+      </div>
+
+      <div class="dash-two-col">
+        <div class="panel-card">
+          <h3>Overall &amp; Stage Progress</h3>
+          <div class="stage-bars">
+            <div class="stage-bar-row">
+              <div class="stage-bar-label"><span>Overall (30 Levels)</span><strong id="dashOverallLabel">0/30</strong></div>
+              <div class="progress-track"><div class="progress-fill" id="dashOverallBar" style="width:0%"></div></div>
+            </div>
+            <div class="stage-bar-row">
+              <div class="stage-bar-label"><span>Beginner (11×11)</span><strong id="dashBegLabel">0/10</strong></div>
+              <div class="progress-track"><div class="progress-fill beginner" id="dashBegBar" style="width:0%"></div></div>
+            </div>
+            <div class="stage-bar-row">
+              <div class="stage-bar-label"><span>Intermediate (21×21)</span><strong id="dashIntLabel">0/10</strong></div>
+              <div class="progress-track"><div class="progress-fill intermediate" id="dashIntBar" style="width:0%"></div></div>
+            </div>
+            <div class="stage-bar-row">
+              <div class="stage-bar-label"><span>Advanced (31×31)</span><strong id="dashAdvLabel">0/10</strong></div>
+              <div class="progress-track"><div class="progress-fill advanced" id="dashAdvBar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Achievement Badges</h3>
+          <div id="dashBadgesGrid" class="badges-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Recently Completed Levels</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Level</th>
+                <th>Stage</th>
+                <th>Grid</th>
+                <th>Time</th>
+                <th>Moves</th>
+                <th>Your Path</th>
+                <th>Optimal (BFS)</th>
+              </tr>
+            </thead>
+            <tbody id="dashRecentBody">
+              <tr><td colspan="7" class="muted center">No levels completed yet. Jump into Play to solve Level 1!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ABOUT VIEW ===================== -->
+    <section id="view-about" class="view">
+      <div class="section-head">
+        <h2>About MazeX</h2>
+        <p class="muted">Transforming a Maze Generator &amp; Path Finder into a hands-on educational game.</p>
+      </div>
+
+      <div class="cards-2">
+        <article class="panel-card">
+          <h3>Educational Goal</h3>
+          <p>
+            MazeX bridges interactive problem-solving and Data Structures &amp; Algorithms. Instead of watching algorithms
+            solve random grids passively, you first navigate the maze yourself — experiencing dead ends, branching junctions,
+            and route trade-offs firsthand — before comparing your route against five classic search strategies.
+          </p>
+          <h4>Architecture</h4>
+          <ul class="edu-bullets">
+            <li><strong>Java Backend:</strong> HTTP server (<code>com.sun.net.httpserver</code>), maze generation, 5 pathfinding algorithms, PBKDF2 authentication, and local JSON persistence.</li>
+            <li><strong>Vanilla Frontend:</strong> Semantic HTML5, responsive CSS Grid/Flexbox, and plain JavaScript for gameplay, animations, and charts.</li>
+            <li><strong>Zero External Frameworks:</strong> Built purely with standard JDK libraries and browser APIs for clarity and maintainability.</li>
+          </ul>
+        </article>
+
+        <article class="panel-card">
+          <h3>The Five Algorithms</h3>
+          <ul class="edu-bullets">
+            <li><strong>Breadth-First Search (BFS):</strong> FIFO queue exploring level by level. Guarantees the shortest path in unweighted mazes.</li>
+            <li><strong>Depth-First Search (DFS):</strong> LIFO stack diving deep along one corridor before backtracking. Finds a valid path, not necessarily shortest.</li>
+            <li><strong>Hill Climbing Search:</strong> Greedy heuristic search using Manhattan distance without backtracking. Fast when unobstructed, but can get trapped in dead ends or local minima.</li>
+            <li><strong>Bidirectional Search:</strong> Runs two simultaneous BFS frontiers from Start and Destination until they meet, reducing explored area.</li>
+            <li><strong>A* Search:</strong> Priority-queue search guided by <code>f(n) = g(n) + h(n)</code> with Manhattan heuristic, finding the shortest path efficiently.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>MazeX — Educational Maze Adventure &amp; Algorithm Lab</span>
+    <span class="muted">Java HTTP Backend · Vanilla HTML/CSS/JS · Localhost College Project</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

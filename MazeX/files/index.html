@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maze Explorer</title>
+  <meta name="description" content="Generate a random maze and find your way with BFS or DFS.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F7D6D'/%3E%3Cpath d='M7 7h18v18H13V13h6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top">
+    <div class="brand">
+      <h1>Maze Explorer</h1>
+      <p>Generate. Explore. Find your way.</p>
+    </div>
+    <div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="statusText">No maze yet</span>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- The maze is the main thing on the page -->
+    <section class="stage" aria-label="Maze">
+      <div id="maze" class="maze" aria-label="Maze"></div>
+      <p id="hint" class="hint">Choose a size and generate a maze to begin.</p>
+      <ul class="legend" aria-label="Colour key">
+        <li><span class="swatch start"></span>Start</li>
+        <li><span class="swatch end"></span>End</li>
+        <li><span class="swatch visited"></span>Explored</li>
+        <li><span class="swatch route"></span>Route</li>
+      </ul>
+    </section>
+
+    <aside class="panel" aria-label="Controls and results">
+
+      <section>
+        <fieldset class="group">
+          <legend>Maze size</legend>
+          <div class="seg">
+            <label><input type="radio" name="size" value="15"><span>15 × 15</span></label>
+            <label><input type="radio" name="size" value="21" checked><span>21 × 21</span></label>
+            <label><input type="radio" name="size" value="31"><span>31 × 31</span></label>
+          </div>
+        </fieldset>
+        <label class="check">
+          <input type="checkbox" id="loopsToggle" checked>
+          <span>Add loops, so there is more than one route</span>
+        </label>
+        <button type="button" id="generateBtn" class="btn wide">Generate new maze</button>
+      </section>
+
+      <section>
+        <fieldset class="group">
+          <legend>Click the maze to place</legend>
+          <div class="seg">
+            <label><input type="radio" name="mode" value="start" checked><span>Start</span></label>
+            <label><input type="radio" name="mode" value="end"><span>End</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Algorithm</legend>
+          <div class="seg">
+            <label><input type="radio" name="algo" value="BFS" checked><span>BFS</span></label>
+            <label><input type="radio" name="algo" value="DFS"><span>DFS</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Animation speed</legend>
+          <div class="seg">
+            <label><input type="radio" name="speed" value="relaxed"><span>Relaxed</span></label>
+            <label><input type="radio" name="speed" value="normal" checked><span>Normal</span></label>
+            <label><input type="radio" name="speed" value="fast"><span>Fast</span></label>
+            <label><input type="radio" name="speed" value="instant"><span>Instant</span></label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="findBtn" class="btn primary wide">Find path</button>
+          <button type="button" id="clearBtn" class="btn">Clear path</button>
+          <button type="button" id="resetBtn" class="btn">Reset maze</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="resultsTitle">
+        <h2 id="resultsTitle">Results</h2>
+        <dl class="results" id="results">
+          <dt>Outcome</dt><dd id="rOutcome">—</dd>
+          <dt>Algorithm</dt><dd id="rAlgo">—</dd>
+          <dt>Path length</dt><dd id="rLength">—</dd>
+          <dt>Visited cells</dt><dd id="rVisited">—</dd>
+          <dt>Execution time</dt><dd id="rTime">—</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="compareTitle">
+        <h2 id="compareTitle">Compare BFS and DFS</h2>
+        <p class="note">Runs both on the same maze, start and end.</p>
+        <button type="button" id="compareBtn" class="btn wide">Compare both</button>
+
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Metric</th><th scope="col">BFS</th><th scope="col">DFS</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Path found</th><td data-cell="bfs.found">—</td><td data-cell="dfs.found">—</td></tr>
+            <tr><th scope="row">Path length</th><td data-cell="bfs.pathLength">—</td><td data-cell="dfs.pathLength">—</td></tr>
+            <tr><th scope="row">Visited cells</th><td data-cell="bfs.visitedCount">—</td><td data-cell="dfs.visitedCount">—</td></tr>
+            <tr><th scope="row">Execution time</th><td data-cell="bfs.timeMs">—</td><td data-cell="dfs.timeMs">—</td></tr>
+          </tbody>
+        </table>
+
+        <p class="note" id="compareNote"></p>
+        <div class="actions" id="showRow" hidden>
+          <button type="button" class="btn" data-show="bfs">Show BFS route</button>
+          <button type="button" class="btn" data-show="dfs">Show DFS route</button>
+        </div>
+        <p class="note fine">
+          BFS always finds the shortest path. DFS finds a path, but not always the shortest one.
+          Visited cells and time change from maze to maze, so neither is always faster.
+          Times are the best of 5 runs.
+        </p>
+      </section>
+
+    </aside>
+  </main>
+
+  <noscript><p class="hint">Maze Explorer needs JavaScript to draw the maze.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>

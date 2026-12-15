@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "username": "Diya",
+      "email": "a02diya@gmail.com",
+      "salt": "UqtabCg6rCCOgpc9pMQJrQ==",
+      "passwordHash": "gy+tTRXJOqSuNeD5VAg+r6QkJYP0LW6oC6PcDVt/jAs=",
+      "createdAt": "2026-12-12T07:41:29.915558800Z",
+      "currentLevel": 2,
+      "highestUnlockedLevel": 2,
+      "totalGamesPlayed": 3,
+      "totalMoves": 112,
+      "bestTimeMs": 5990,
+      "labRuns": 2,
+      "matchedOptimalOnce": true,
+      "completedLevels": [{"level":1,"bestTimeMs":5990,"bestMoves":20,"bestPathLength":20,"optimalLength":20,"completions":3,"lastCompletedAt":"2026-12-12T07:47:39.767900300Z"}],
+      "recentCompletions": [{"level":1,"stage":"Beginner","size":11,"timeMs":7324,"moves":20,"pathLength":20,"optimalLength":20,"completedAt":"2026-12-12T07:47:39.767900300Z"},{"level":1,"stage":"Beginner","size":11,"timeMs":5990,"moves":20,"pathLength":20,"optimalLength":20,"completedAt":"2026-12-12T07:43:25.181835200Z"},{"level":1,"stage":"Beginner","size":11,"timeMs":22236,"moves":72,"pathLength":20,"optimalLength":20,"completedAt":"2026-12-12T07:42:13.257526100Z"}]
+    }
+  ]
+}
